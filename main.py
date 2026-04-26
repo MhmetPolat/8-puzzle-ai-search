@@ -209,7 +209,7 @@ class PuzzleGUI:
         # 2. Algorithm Selection
         tk.Label(self.control_frame, text="2. Algorithm", font=("Arial", 12, "bold"), bg="#ecf0f1").pack(anchor="w", pady=(15,5))
         self.algo_var = tk.StringVar(value="A* (Manhattan)")
-        algos = ["Breadth-First Search", "Iterative Deepening", "A* (Misplaced Tiles)", "A* (Manhattan)"]
+        algos = ["Breadth-First Search", "Depth-First Search (IDS)", "A* (Misplaced Tiles)", "A* (Manhattan)"]
         self.algo_dropdown = ttk.Combobox(self.control_frame, textvariable=self.algo_var, values=algos, state="readonly", font=("Arial", 10))
         self.algo_dropdown.pack(fill=tk.X, pady=5)
         
@@ -325,7 +325,7 @@ class PuzzleGUI:
         algo = self.algo_var.get()
         if "Breadth" in algo:
             self.search_generator = bfs_generator(self.state, self.goal_state)
-        elif "Iterative" in algo:
+        elif "Depth" in algo or "Iterative" in algo:
             self.search_generator = ids_generator(self.state, self.goal_state)
         elif "Misplaced" in algo:
             self.search_generator = a_star_generator(self.state, self.goal_state, heuristic_misplaced)
@@ -402,7 +402,7 @@ class PuzzleGUI:
             self.process_step(step_data)
             
             if self.search_generator is not None:
-                delay = self.speed_slider.get()
+                delay = 500 - self.speed_slider.get()
                 self.root.after(delay, self.auto_search_loop)
                 
         except StopIteration:
@@ -417,7 +417,7 @@ class PuzzleGUI:
         self.draw_board(state)
         
         if self.solution_path:
-            delay = max(200, self.speed_slider.get() * 2) # Slower for final animation
+            delay = max(100, (500 - self.speed_slider.get()) * 1.5) # Frame rate
             self.root.after(delay, self.play_solution_animation)
         else:
             self.log("Animation finished.")
