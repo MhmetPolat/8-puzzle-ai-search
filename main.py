@@ -212,6 +212,8 @@ class PuzzleGUI:
         algos = ["Breadth-First Search", "Depth-First Search (IDS)", "A* (Misplaced Tiles)", "A* (Manhattan)"]
         self.algo_dropdown = ttk.Combobox(self.control_frame, textvariable=self.algo_var, values=algos, state="readonly", font=("Arial", 10))
         self.algo_dropdown.pack(fill=tk.X, pady=5)
+
+        self.algo_dropdown.bind("<<ComboboxSelected>>", lambda e: self.cancel_search())
         
         # 3. Live Metrics (Nodes & Depth)
         self.metrics_frame = tk.Frame(self.control_frame, bg="#bdc3c7", bd=2, relief="groove")
@@ -322,6 +324,12 @@ class PuzzleGUI:
 
     def init_search_generator(self):
         """Initializes the appropriate generator based on the selected algorithm."""
+
+        self.solution_path = []     
+        self.draw_board(self.state) 
+        self.update_metrics(0, 0)   
+        self.log("-" * 30)          
+        
         algo = self.algo_var.get()
         if "Breadth" in algo:
             self.search_generator = bfs_generator(self.state, self.goal_state)
